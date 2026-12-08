@@ -435,6 +435,19 @@ export default function App() {
             <div className="brand-title">El Ma9ar</div>
             <div className="brand-sub">Borj 3D Studio</div>
           </div>
+          <button
+            className="btn active mobile-only-cta"
+            onClick={() => setShowAddPurchase(true)}
+            title="Nouvel achat Photo → 3D"
+          >
+            <Plus size={14} /> Achat 3D
+          </button>
+          <button
+            className={`btn mobile-only-cta ${walkMode ? 'teal active' : ''}`}
+            onClick={handleToggleWalk}
+          >
+            <Footprints size={14} /> {walkMode ? 'Quitter' : 'Visiter'}
+          </button>
         </div>
 
         {/* Presets (Borj Brut first!) */}
@@ -488,11 +501,11 @@ export default function App() {
 
           <div className="divider-v" />
 
-          <button className="btn active" onClick={() => setShowAddPurchase(true)} title="Enregistrer un nouvel achat (photo + prix TND) en 3D">
+          <button className="btn active desktop-only-cta" onClick={() => setShowAddPurchase(true)} title="Enregistrer un nouvel achat (photo + prix TND) en 3D">
             <Plus size={14} /> Achat 3D
           </button>
 
-          <button className={`btn ${walkMode ? 'active' : ''}`} onClick={handleToggleWalk} title="Visiter le borj à pied (WASD + souris)">
+          <button className={`btn desktop-only-cta ${walkMode ? 'active' : ''}`} onClick={handleToggleWalk} title="Visiter le borj à pied (WASD + souris)">
             <Footprints size={14} /> {walkMode ? 'Quitter Visite' : 'Visiter'}
           </button>
 
@@ -905,17 +918,23 @@ export default function App() {
         </div>
       )}
 
-      {/* Active Placement Banner */}
+      {/* Active Placement Banner (with 1-tap mobile Confirm & Rotate buttons!) */}
       {placingType && (
         <div className="status-banner">
           <span>
-            Mode Placement :{' '}
-            <strong>{placingLabel || FURNITURE_CATALOG.find((c) => c.id === placingType)?.name}</strong> — Cliquez sur
-            le sol • <strong>R</strong> pour tourner
+            <strong>{placingLabel || FURNITURE_CATALOG.find((c) => c.id === placingType)?.name}</strong>
           </span>
-          <button className="btn btn-icon" onClick={() => managerRef.current?.cancelPlacement()} title="Annuler (Échap)">
-            <X size={14} />
-          </button>
+          <div className="seg-group">
+            <button className="btn" style={{ padding: '5px 8px' }} onClick={() => managerRef.current?.rotateGhost(Math.PI / 4)} title="Tourner (R)">
+              <RotateCw size={13} /> Tourner
+            </button>
+            <button className="btn active" style={{ padding: '5px 10px' }} onClick={() => managerRef.current?.confirmPlacementAtGhost()}>
+              ✅ Poser ici
+            </button>
+            <button className="btn btn-icon" onClick={() => managerRef.current?.cancelPlacement()} title="Annuler (Échap)">
+              <X size={14} />
+            </button>
+          </div>
         </div>
       )}
 

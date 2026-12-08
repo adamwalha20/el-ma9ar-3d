@@ -510,10 +510,36 @@ export class BorjSceneManager {
         }
       }
     });
-    ghost.visible = false;
+    // Position ghost immediately at current camera target so mobile users see it right away!
+    const gx = THREE.MathUtils.clamp(this.controls.target.x, -6.5, 6.5);
+    const gz = THREE.MathUtils.clamp(this.controls.target.z, -7.5, 8.5);
+    ghost.position.set(gx, isInsideHouse(gx, gz) ? 0.08 : 0.01, gz);
+    ghost.visible = true;
     this.ghostMesh = ghost;
     this.scene.add(ghost);
     this.callbacks.onPlacementChanged?.(typeId, customConfig);
+  }
+
+  rotateGhost(deltaRad = Math.PI / 4) {
+    if (this.ghostMesh) {
+      this.ghostMesh.rotation.y += deltaRad;
+    }
+  }
+
+  confirmPlacementAtGhost() {
+    if (!this.placingType || !this.ghostMesh) return;
+    const pt = this.ghostMesh.position;
+    const added = this.addFurniture({
+      type: this.placingType,
+      x: pt.x,
+      z: pt.z,
+      rotY: this.ghostMesh.rotation.y,
+      scale: 1.0,
+      customConfig: this.placingCustomConfig,
+    });
+    this.selectItem(added.id);
+    this.cancelPlacement();
+    this.callbacks.onItemsChanged?.();
   }
 
   cancelPlacement() {

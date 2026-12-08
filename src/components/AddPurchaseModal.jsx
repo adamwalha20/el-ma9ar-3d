@@ -37,6 +37,7 @@ function compressImageFile(file, maxDim = 512) {
 
 export default function AddPurchaseModal({ onSaveAndPlace, onClose }) {
   const fileRef = useRef(null);
+  const camRef = useRef(null);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [category, setCategory] = useState('Meuble');
@@ -109,24 +110,28 @@ export default function AddPurchaseModal({ onSaveAndPlace, onClose }) {
         </div>
 
         <div className="purchase-form">
-          {/* Photo Upload / Camera Capture */}
+          {/* Photo Upload / Direct Rear Camera Capture */}
           <div className="photo-dropzone" onClick={() => fileRef.current?.click()}>
             {imageData ? (
               <img src={imageData} alt="Aperçu achat" className="photo-preview" />
             ) : (
               <div className="photo-placeholder">
                 <Camera size={28} color="#e09145" />
-                <span>Prendre une photo / Choisir une image</span>
+                <span>Photo de l'article → Modèle 3D</span>
                 <small>Sera transformée automatiquement en objet 3D</small>
               </div>
             )}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              style={{ display: 'none' }}
-              onChange={handlePhoto}
-            />
+            <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handlePhoto} />
+            <input ref={camRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handlePhoto} />
+          </div>
+
+          <div className="floor-grid">
+            <button type="button" className="btn active" onClick={() => camRef.current?.click()}>
+              <Camera size={14} /> Prendre Photo (Caméra)
+            </button>
+            <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+              🖼️ Choisir Galerie
+            </button>
           </div>
 
           <div className="form-row-2">
