@@ -484,8 +484,22 @@ export default function App() {
         {panelOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
       </button>
 
-      {/* Left Studio Sidebar */}
+      {/* Left Studio Sidebar (Desktop) / Native Bottom Sheet (Mobile) */}
       <aside className={`left-panel ${panelOpen ? '' : 'collapsed'}`}>
+        <div className="sheet-header-mobile" onClick={() => setPanelOpen(false)}>
+          <div className="sheet-grabber" />
+          <button
+            className="btn btn-icon sheet-close-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              setPanelOpen(false);
+            }}
+            title="Fermer"
+          >
+            <X size={15} />
+          </button>
+        </div>
+
         <div className="tabs">
           <button className={`tab-btn ${activeTab === 'furniture' ? 'active' : ''}`} onClick={() => setActiveTab('furniture')}>
             <Sofa size={17} />
@@ -540,7 +554,10 @@ export default function App() {
                     className={`catalog-card ${placingType === item.id ? 'placing' : ''}`}
                     onClick={() => {
                       if (placingType === item.id) managerRef.current?.cancelPlacement();
-                      else managerRef.current?.startPlacement(item.id);
+                      else {
+                        managerRef.current?.startPlacement(item.id);
+                        if (window.innerWidth <= 768) setPanelOpen(false);
+                      }
                     }}
                   >
                     <span className="catalog-emoji">{item.icon}</span>
@@ -709,7 +726,10 @@ export default function App() {
                 <button
                   key={r.id}
                   className="btn room-btn"
-                  onClick={() => managerRef.current?.flyToView(r.id)}
+                  onClick={() => {
+                    managerRef.current?.flyToView(r.id);
+                    if (window.innerWidth <= 768) setPanelOpen(false);
+                  }}
                 >
                   <Camera size={14} color="#4da39a" /> {r.name}
                 </button>
@@ -718,6 +738,39 @@ export default function App() {
           )}
         </div>
       </aside>
+
+      {/* Mobile Thumb-Friendly Bottom Dock (shown on phones when sheet & walk mode are closed) */}
+      {!panelOpen && !walkMode && !selectedItem && !compareBeforeImg && (
+        <div className="mobile-bottom-dock">
+          <button
+            className="btn active"
+            onClick={() => {
+              setActiveTab('furniture');
+              setPanelOpen(true);
+            }}
+          >
+            <Sofa size={15} /> Atheth
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
+              setActiveTab('customize');
+              setPanelOpen(true);
+            }}
+          >
+            <Paintbrush size={15} /> Murs & Sols
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
+              setActiveTab('cameras');
+              setPanelOpen(true);
+            }}
+          >
+            <Map size={15} /> Pièces
+          </button>
+        </div>
+      )}
 
       {/* Active Placement Banner */}
       {placingType && (

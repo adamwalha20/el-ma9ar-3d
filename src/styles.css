@@ -33,7 +33,9 @@ body,
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .viewport-3d {
@@ -889,10 +891,19 @@ body,
   pointer-events: none;
 }
 
+/* Mobile Bottom Dock & Sheet Handle (hidden on desktop) */
+.mobile-bottom-dock {
+  display: none;
+}
+
+.sheet-header-mobile {
+  display: none;
+}
+
 /* --- MOBILE & TABLET RESPONSIVE STYLES --- */
 @media (max-width: 768px) {
   .top-bar {
-    top: 8px;
+    top: max(8px, env(safe-area-inset-top));
     left: 8px;
     right: 8px;
     gap: 6px;
@@ -911,10 +922,22 @@ body,
     padding: 5px 7px;
     gap: 5px;
     flex-shrink: 0;
+    border-radius: 12px;
   }
 
   .brand {
     padding: 5px 9px;
+    gap: 7px;
+  }
+
+  .brand-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .brand-title {
+    font-size: 14.5px;
   }
 
   .brand-sub {
@@ -922,76 +945,209 @@ body,
   }
 
   .btn {
-    padding: 6px 8px;
-    font-size: 11.5px;
+    padding: 7px 9px;
+    font-size: 12px;
+    min-height: 34px;
   }
 
+  .btn-icon {
+    padding: 7px;
+    min-width: 34px;
+  }
+
+  /* Hide desktop side-panel toggle on mobile — replaced by native Mobile Bottom Dock! */
+  .panel-toggle {
+    display: none !important;
+  }
+
+  /* Native Bottom Sheet Drawer on Mobile (leaves top 50% visible for 3D Borj!) */
   .left-panel {
-    top: 62px;
-    left: 8px;
-    bottom: 8px;
-    width: min(300px, calc(100vw - 16px));
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 52dvh;
+    max-height: 440px;
+    border-radius: 20px 20px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(0);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .left-panel.collapsed {
-    transform: translateX(-115%);
+    transform: translateY(105%);
   }
 
-  .panel-toggle {
-    top: 64px;
-    left: 8px;
+  .sheet-header-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 8px 12px 2px;
   }
 
-  .panel-toggle.open {
-    left: min(314px, calc(100vw - 44px));
+  .sheet-grabber {
+    width: 42px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.28);
   }
 
+  .sheet-close-btn {
+    position: absolute;
+    right: 10px;
+    top: 4px;
+    padding: 5px !important;
+    min-height: 28px !important;
+    min-width: 28px !important;
+  }
+
+  .tabs {
+    padding: 6px 10px 8px;
+  }
+
+  .tab-btn {
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .catalog-card {
+    padding: 9px 6px;
+    gap: 4px;
+  }
+
+  .catalog-emoji {
+    font-size: 21px;
+  }
+
+  .catalog-name {
+    font-size: 11px;
+  }
+
+  /* Floating Thumb-Friendly Bottom Dock when Sheet is closed */
+  .mobile-bottom-dock {
+    display: flex;
+    position: absolute;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 17;
+    background: var(--bg-glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: 99px;
+    padding: 6px 8px;
+    gap: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .mobile-bottom-dock .btn {
+    border-radius: 99px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .status-banner {
+    top: 60px;
+    width: calc(100vw - 20px);
+    font-size: 12px;
+    padding: 7px 12px;
+    justify-content: space-between;
+    border-radius: 12px;
+  }
+
+  /* Walk Mode Mobile Layout (Zero collisions!) */
   .walk-room-badge {
-    top: 62px;
-    padding: 6px 12px;
-    max-width: calc(100vw - 20px);
+    top: 58px;
+    left: 10px;
+    transform: none;
+    align-items: flex-start;
+    padding: 6px 11px;
+    max-width: calc(100vw - 134px);
   }
 
   .walk-room-name {
-    font-size: 12.5px;
+    font-size: 12px;
   }
 
   .walk-controls-hint {
-    display: none;
+    display: block;
+    font-size: 10px;
+  }
+
+  .minimap-card {
+    top: 58px;
+    bottom: auto;
+    right: 10px;
+    width: 106px;
+    height: 124px;
+    padding: 5px;
+  }
+
+  .minimap-card svg {
+    width: 94px;
+    height: 104px;
+  }
+
+  .mobile-joystick {
+    bottom: max(74px, calc(66px + env(safe-area-inset-bottom)));
+    left: 16px;
+    width: 108px;
+    height: 108px;
+  }
+
+  .door-interact-prompt {
+    top: calc(50% + 20px);
+    font-size: 12.5px;
+    padding: 9px 15px;
+    white-space: nowrap;
   }
 
   .walk-bottom-bar {
-    bottom: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
     left: 8px;
     right: 8px;
     transform: none;
     max-width: none;
     flex-wrap: nowrap;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     padding: 6px 8px;
   }
 
-  .minimap-card {
-    bottom: 74px;
-    right: 10px;
-    width: 112px;
-    height: 132px;
-    padding: 5px;
+  .walk-bottom-bar::-webkit-scrollbar {
+    display: none;
   }
 
-  .minimap-card svg {
-    width: 98px;
-    height: 112px;
-  }
-
+  /* Selected Item Inspector on Mobile */
   .inspector-bar {
-    bottom: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
     left: 8px;
     right: 8px;
     transform: none;
     max-width: none;
-    padding: 8px 10px;
+    padding: 10px 12px;
     gap: 8px;
+    border-radius: 16px;
+  }
+
+  .inspector-bar .divider-v {
+    display: none;
   }
 
   .budget-kpis {
@@ -1001,5 +1157,24 @@ body,
   .budget-table {
     display: block;
     overflow-x: auto;
+  }
+
+  .modal-card {
+    max-height: 90dvh;
+    border-radius: 16px;
+  }
+
+  .modal-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .toast {
+    bottom: auto;
+    top: 62px;
+    right: 10px;
+    font-size: 12px;
+    padding: 7px 12px;
   }
 }
