@@ -110,6 +110,8 @@ export default function BudgetModal({ roomStyles, rawMode, items, purchases = []
 
   const realPurchasesTotal = purchases.reduce((s, p) => s + (Number(p.price) || 0), 0);
   const grandTotal = realPurchasesTotal + floorTotal + paintTotal + furnitureTotal;
+  const perPersonReal = realPurchasesTotal / 6;
+  const perPersonGrand = grandTotal / 6;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -135,6 +137,7 @@ export default function BudgetModal({ roomStyles, rawMode, items, purchases = []
             <div className="kpi-card" style={{ borderColor: 'rgba(224, 145, 69, 0.55)', background: 'rgba(224, 145, 69, 0.14)' }}>
               <div className="kpi-label">Mes Achats Réels</div>
               <div className="kpi-val" style={{ color: '#ffd39b' }}>{fmt(realPurchasesTotal)}</div>
+              <div style={{ fontSize: 11, color: '#d8cfc2', marginTop: 2 }}>÷ 6 amis : {fmt(perPersonReal)}</div>
             </div>
             <div className="kpi-card">
               <div className="kpi-label">Sols & Peinture</div>
@@ -147,6 +150,7 @@ export default function BudgetModal({ roomStyles, rawMode, items, purchases = []
             <div className="kpi-card total">
               <div className="kpi-label">Total Global</div>
               <div className="kpi-val">{fmt(grandTotal)}</div>
+              <div style={{ fontSize: 11, color: '#c4f5ef', marginTop: 2 }}>÷ 6 amis : {fmt(perPersonGrand)}</div>
             </div>
           </div>
 

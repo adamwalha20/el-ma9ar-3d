@@ -51,7 +51,7 @@ const WALL_COLLIDERS = [
 
 function getRoomAt(x, z) {
   if (x >= -6.8 && x <= -4.2 && z >= -6.2 && z <= -2.8) return 'Bit El Khazna (Chambre Menthe)';
-  if (x >= -4.2 && x <= -0.2 && z >= -7.0 && z <= -2.8) return 'Bit Ennoum (Chambre Nord)';
+  if (x >= -4.2 && x <= -0.2 && z >= -7.0 && z <= -2.8) return 'Bit El Qa3da & TV ⭐';
   if (x >= -6.8 && x <= -3.2 && z >= -2.8 && z <= 0.8) return 'Bit Essala (Pièce Ouest)';
   if (x >= -5.6 && x <= -3.2 && z >= 0.8 && z <= 3.4) return 'Hammam & SDB';
   if (x >= -3.2 && x <= 4.2 && z >= -2.8 && z <= 2.6) return 'Wast Eddar (Grand Salon & Koujina)';
@@ -127,7 +127,7 @@ export class BorjSceneManager {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
 
-    this.camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 140);
+    this.camera = new THREE.PerspectiveCamera(46, w / h, 0.22, 140);
     this.camera.position.set(11.5, 13.5, 14.5);
 
     this.renderer = new THREE.WebGLRenderer({

@@ -1057,7 +1057,9 @@ body,
   display: none;
 }
 
-.mobile-only-cta {
+.mobile-only-cta,
+.mobile-header-actions,
+.mobile-only-section {
   display: none;
 }
 
@@ -1067,28 +1069,36 @@ body,
     top: max(8px, env(safe-area-inset-top));
     left: 8px;
     right: 8px;
-    gap: 6px;
+    gap: 0;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 4px;
+    overflow: visible;
+    padding-bottom: 0;
   }
 
-  .top-bar::-webkit-scrollbar {
-    display: none;
+  .desktop-only-pill {
+    display: none !important;
+  }
+
+  .mobile-only-section {
+    display: flex;
   }
 
   .glass-pill {
-    padding: 5px 7px;
-    gap: 5px;
-    flex-shrink: 0;
-    border-radius: 12px;
+    padding: 6px 8px;
+    gap: 6px;
+    border-radius: 13px;
   }
 
   .brand {
-    padding: 5px 9px;
-    gap: 7px;
+    width: 100%;
+    justify-content: space-between;
+    padding: 6px 10px;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
   }
 
   .brand-icon {

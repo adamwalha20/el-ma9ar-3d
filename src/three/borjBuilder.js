@@ -12,7 +12,7 @@ export const ROOM_DEFINITIONS = {
   },
   bedroom: {
     id: 'bedroom',
-    name: 'Bit Ennoum (Chambre Nord)',
+    name: 'Bit El Qa3da & TV ⭐ (Principale)',
     center: { x: -2.2, y: 0.08, z: -4.9 },
     camera: { pos: [-2.2, 5.8, -0.2], target: [-2.2, 1.0, -4.9] },
     defaultWall: '#f4f1ea',
@@ -68,11 +68,16 @@ function buildWallWithOpening({
   thickness = WALL_T,
   material,
   opening = null,
+  isVertical = false, // Slightly offset N-S walls so perpendicular corners NEVER Z-fight!
 }) {
   const group = new THREE.Group();
+  const h = isVertical ? height - 0.008 : height;
+  const t = isVertical ? thickness - 0.008 : thickness;
+  const eps = isVertical ? 0.004 : 0;
+
   if (!opening) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, height, thickness), material);
-    mesh.position.set(length / 2, height / 2, 0);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.05, length - eps * 2), h, t), material);
+    mesh.position.set(length / 2, h / 2, 0);
     group.add(addShadow(mesh));
     return group;
   }
@@ -82,23 +87,23 @@ function buildWallWithOpening({
   const rightW = length - (offset + width);
 
   if (leftW > 0.01) {
-    const left = new THREE.Mesh(new THREE.BoxGeometry(leftW, height, thickness), material);
-    left.position.set(leftW / 2, height / 2, 0);
+    const left = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.02, leftW - eps), h, t), material);
+    left.position.set(leftW / 2 + eps / 2, h / 2, 0);
     group.add(addShadow(left));
   }
   if (rightW > 0.01) {
-    const right = new THREE.Mesh(new THREE.BoxGeometry(rightW, height, thickness), material);
-    right.position.set(offset + width + rightW / 2, height / 2, 0);
+    const right = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.02, rightW - eps), h, t), material);
+    right.position.set(offset + width + rightW / 2 - eps / 2, h / 2, 0);
     group.add(addShadow(right));
   }
-  if (height - top > 0.01) {
-    const headerH = height - top;
-    const header = new THREE.Mesh(new THREE.BoxGeometry(width, headerH, thickness), material);
+  if (h - top > 0.01) {
+    const headerH = h - top;
+    const header = new THREE.Mesh(new THREE.BoxGeometry(width, headerH, t), material);
     header.position.set(offset + width / 2, top + headerH / 2, 0);
     group.add(addShadow(header));
   }
   if (bottom > 0.01) {
-    const sill = new THREE.Mesh(new THREE.BoxGeometry(width, bottom, thickness), material);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(width, bottom, t), material);
     sill.position.set(offset + width / 2, bottom / 2, 0);
     group.add(addShadow(sill));
   }
@@ -458,33 +463,34 @@ export function buildBorjArchitecture() {
     metalness: 0.35,
   });
 
-  // --- 1. PLOT & GROUND (Matches user's hand-drawn sketch 1:1!) ---
+  // --- 1. PLOT & GROUND (Strictly disjoint rectangles — ZERO Z-fighting!) ---
   const outerGround = new THREE.Mesh(
     new THREE.PlaneGeometry(75, 75),
     new THREE.MeshStandardMaterial({ color: '#d7cfc0', roughness: 0.96 })
   );
   outerGround.rotation.x = -Math.PI / 2;
-  outerGround.position.y = -0.04;
+  outerGround.position.y = -0.06;
   outerGround.receiveShadow = true;
   root.add(outerGround);
 
-  // Right-side Driveway / Courtyard Corridor (X: 4.2..7.5, Z: -8.2..2.6) + Upper-Right forecourt (X: -0.2..7.5, Z: -8.2..-2.8)
+  // Right-side Driveway Corridor: x = 4.2..7.5 (w 3.3), z = -8.2..2.6 (d 10.8) — ZERO overlap with forecourt or backyard!
   const drivewayMat = roomFloorMaterials.courtyard;
-  const rightDriveway = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.04, 18.6), drivewayMat);
-  rightDriveway.position.set(5.8, -0.01, 1.0);
+  const rightDriveway = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.04, 10.8), drivewayMat);
+  rightDriveway.position.set(5.85, -0.01, -2.8);
   rightDriveway.name = 'floor_courtyard';
   root.add(addShadow(rightDriveway, false, true));
 
-  const topForecourt = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.04, 5.6), drivewayMat);
-  topForecourt.position.set(2.0, -0.01, -5.4);
+  // Upper-Right Forecourt: x = -0.2..4.2 (w 4.4), z = -8.2..-2.8 (d 5.4)
+  const topForecourt = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.04, 5.4), drivewayMat);
+  topForecourt.position.set(2.0, -0.01, -5.5);
   root.add(addShadow(topForecourt, false, true));
 
-  // Bottom Backyard Garden / Jarda (X: -2.2..7.5, Z: 2.6..10.2) — matches bottom rectangle with the big tree!
+  // Bottom Backyard Garden / Jarda: x = -2.2..7.5 (w 9.7), z = 2.6..10.2 (d 7.6)
   const gardenMat = new THREE.MeshStandardMaterial({
     map: getFloorTexture('earth', 4, 3),
     roughness: 0.95,
   });
-  const backyard = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.04, 7.6), gardenMat);
+  const backyard = new THREE.Mesh(new THREE.BoxGeometry(9.7, 0.04, 7.6), gardenMat);
   backyard.position.set(2.65, -0.01, 6.4);
   backyard.name = 'floor_garden';
   root.add(addShadow(backyard, false, true));
@@ -574,15 +580,16 @@ export function buildBorjArchitecture() {
     beamsGroup.add(beams);
 
     const roofMat = new THREE.MeshStandardMaterial({ color: '#f3f1ec', roughness: 0.9 });
-    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(w + WALL_T, 0.22, d + WALL_T), roofMat);
+    // Strictly disjoint roof slab (w - 0.004, d - 0.004) so adjacent roofs NEVER Z-fight!
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(w - 0.004, 0.22, d - 0.004), roofMat);
     roofSlab.position.set((x1 + x2) / 2, WALL_H + 0.16, (z1 + z2) / 2);
     roofGroup.add(addShadow(roofSlab));
 
-    const parapetH = 0.32;
-    const pN = new THREE.Mesh(new THREE.BoxGeometry(w + WALL_T, parapetH, 0.18), roofMat);
-    pN.position.set((x1 + x2) / 2, WALL_H + 0.4, z1);
-    const pS = new THREE.Mesh(new THREE.BoxGeometry(w + WALL_T, parapetH, 0.18), roofMat);
-    pS.position.set((x1 + x2) / 2, WALL_H + 0.4, z2);
+    const parapetH = 0.28;
+    const pN = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, parapetH, 0.16), roofMat);
+    pN.position.set((x1 + x2) / 2, WALL_H + 0.41, z1 + 0.08);
+    const pS = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, parapetH, 0.16), roofMat);
+    pS.position.set((x1 + x2) / 2, WALL_H + 0.41, z2 - 0.08);
     roofGroup.add(pN, pS);
   };
 
@@ -603,13 +610,13 @@ export function buildBorjArchitecture() {
   root.add(ironWin);
 
   // West outer wall
-  const tealWest = buildWallWithOpening({ length: 3.4, material: tealWallMat });
+  const tealWest = buildWallWithOpening({ length: 3.4, material: tealWallMat, isVertical: true });
   tealWest.rotation.y = -Math.PI / 2;
   tealWest.position.set(-6.8, 0, -6.2);
   root.add(tealWest);
 
   // East wall shared with Bedroom
-  const tealEast = buildWallWithOpening({ length: 3.4, material: tealWallMat });
+  const tealEast = buildWallWithOpening({ length: 3.4, material: tealWallMat, isVertical: true });
   tealEast.rotation.y = -Math.PI / 2;
   tealEast.position.set(-4.2, 0, -6.2);
   root.add(tealEast);
@@ -633,16 +640,17 @@ export function buildBorjArchitecture() {
   root.add(bedNorth);
 
   // West stub above tealRoom (z: -7.0..-6.2)
-  const bedWestStub = buildWallWithOpening({ length: 0.8, material: bedWallMat });
+  const bedWestStub = buildWallWithOpening({ length: 0.8, material: bedWallMat, isVertical: true });
   bedWestStub.rotation.y = -Math.PI / 2;
   bedWestStub.position.set(-4.2, 0, -7.0);
   root.add(bedWestStub);
 
-  // East wall facing top forecourt — 3-shutter Cobalt-Blue Clerestory Window in Bit Ennoum!
+  // East wall facing top forecourt — 3-shutter Cobalt-Blue Clerestory Window in Bit El Qa3da & TV!
   const bedEast = buildWallWithOpening({
     length: 4.2,
     material: bedWallMat,
     opening: { offset: 1.32, width: 1.55, bottom: 2.35, top: 3.07 },
+    isVertical: true,
   });
   bedEast.rotation.y = -Math.PI / 2;
   bedEast.position.set(-0.2, 0, -7.0);
@@ -667,7 +675,7 @@ export function buildBorjArchitecture() {
   const salonWallMat = roomWallMaterials.salon;
 
   // West outer wall
-  const salonWest = buildWallWithOpening({ length: 3.6, material: salonWallMat });
+  const salonWest = buildWallWithOpening({ length: 3.6, material: salonWallMat, isVertical: true });
   salonWest.rotation.y = -Math.PI / 2;
   salonWest.position.set(-6.8, 0, -2.8);
   root.add(salonWest);
@@ -677,6 +685,7 @@ export function buildBorjArchitecture() {
     length: 3.6,
     material: salonWallMat,
     opening: { offset: 1.1, width: 1.35, bottom: 0, top: 2.38 },
+    isVertical: true,
   });
   salonEast.rotation.y = -Math.PI / 2;
   salonEast.position.set(-3.2, 0, -2.8);
@@ -700,7 +709,7 @@ export function buildBorjArchitecture() {
   const kitchenWallMat = roomWallMaterials.kitchen;
 
   // West wall
-  const kitWest = buildWallWithOpening({ length: 2.6, material: kitchenWallMat });
+  const kitWest = buildWallWithOpening({ length: 2.6, material: kitchenWallMat, isVertical: true });
   kitWest.rotation.y = -Math.PI / 2;
   kitWest.position.set(-5.6, 0, 0.8);
   root.add(kitWest);
@@ -715,6 +724,7 @@ export function buildBorjArchitecture() {
     length: 2.6,
     material: kitchenWallMat,
     opening: { offset: 0.45, width: 0.95, bottom: 0, top: 2.1 },
+    isVertical: true,
   });
   kitEast.rotation.y = -Math.PI / 2;
   kitEast.position.set(-3.2, 0, 0.8);
@@ -745,6 +755,7 @@ export function buildBorjArchitecture() {
     length: 5.4,
     material: hallWallMat,
     opening: { offset: 0.45, width: 1.18, bottom: 0, top: 2.15 },
+    isVertical: true,
   });
   hallEast.rotation.y = -Math.PI / 2;
   hallEast.position.set(4.2, 0, -2.8);

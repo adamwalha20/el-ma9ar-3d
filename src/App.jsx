@@ -430,28 +430,40 @@ export default function App() {
       {/* Top Floating Bar */}
       <div className="top-bar">
         <div className="glass-pill brand">
-          <div className="brand-icon">M</div>
-          <div>
-            <div className="brand-title">El Ma9ar</div>
-            <div className="brand-sub">Borj 3D Studio</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div className="brand-icon">M</div>
+            <div>
+              <div className="brand-title">El Ma9ar</div>
+              <div className="brand-sub">Borj 3D Studio</div>
+            </div>
           </div>
-          <button
-            className="btn active mobile-only-cta"
-            onClick={() => setShowAddPurchase(true)}
-            title="Nouvel achat Photo → 3D"
-          >
-            <Plus size={14} /> Achat 3D
-          </button>
-          <button
-            className={`btn mobile-only-cta ${walkMode ? 'teal active' : ''}`}
-            onClick={handleToggleWalk}
-          >
-            <Footprints size={14} /> {walkMode ? 'Quitter' : 'Visiter'}
-          </button>
+
+          <div className="mobile-header-actions">
+            <button
+              className="btn active"
+              onClick={() => setShowAddPurchase(true)}
+              title="Nouvel achat Photo → 3D"
+            >
+              <Plus size={14} /> Achat
+            </button>
+            <button
+              className={`btn ${walkMode ? 'teal active' : ''}`}
+              onClick={handleToggleWalk}
+              title="Visiter en 1ère personne"
+            >
+              <Footprints size={14} /> {walkMode ? 'Stop' : 'Visite'}
+            </button>
+            <button className="btn btn-icon" onClick={() => setShowBudget(true)} title="Budget TND (÷6)">
+              <Calculator size={15} />
+            </button>
+            <button className="btn btn-icon" onClick={() => setShowRefs(true)} title="Photos & Plan">
+              <Images size={15} />
+            </button>
+          </div>
         </div>
 
-        {/* Presets (Borj Brut first!) */}
-        <div className="glass-pill seg-group">
+        {/* Presets (Borj Brut first!) — Desktop top bar */}
+        <div className="glass-pill seg-group desktop-only-pill">
           <Sparkles size={14} color="#e09145" style={{ marginLeft: 4, marginRight: 2 }} />
           {['raw', 'traditional', 'modern'].map((key) => {
             const p = DESIGN_PRESETS[key];
@@ -468,8 +480,8 @@ export default function App() {
           })}
         </div>
 
-        {/* Roof & Time & Actions */}
-        <div className="glass-pill">
+        {/* Roof & Time & Actions — Desktop top bar */}
+        <div className="glass-pill desktop-only-pill">
           <div className="seg-group" title="Affichage du toit">
             <button className={`btn teal ${roofMode === 'cutaway' ? 'active' : ''}`} onClick={() => handleRoof('cutaway')}>
               <Eye size={14} /> Ouvert
@@ -719,6 +731,50 @@ export default function App() {
           {/* TAB 2: CUSTOMIZE ARCHITECTURE */}
           {activeTab === 'customize' && (
             <>
+              {/* Quick Style, Roof & Atmosphere controls for Mobile (also handy on desktop!) */}
+              <div className="section-card mobile-only-section">
+                <div className="section-title">Style, Toit & Ambiance</div>
+                <div className="seg-group" style={{ flexWrap: 'wrap', gap: 5 }}>
+                  {['raw', 'traditional', 'modern'].map((key) => (
+                    <button
+                      key={key}
+                      className={`btn ${activePreset === key ? 'active' : ''}`}
+                      onClick={() => handleApplyPreset(key)}
+                    >
+                      {key === 'raw' ? 'Borj Brut' : key === 'traditional' ? 'Dar Tounsia' : 'Moderne'}
+                    </button>
+                  ))}
+                </div>
+                <div className="seg-group" style={{ flexWrap: 'wrap', gap: 5 }}>
+                  <button className={`btn teal ${roofMode === 'cutaway' ? 'active' : ''}`} onClick={() => handleRoof('cutaway')}>
+                    Ouvert
+                  </button>
+                  <button className={`btn teal ${roofMode === 'beams' ? 'active' : ''}`} onClick={() => handleRoof('beams')}>
+                    Poutres
+                  </button>
+                  <button className={`btn teal ${roofMode === 'full' ? 'active' : ''}`} onClick={() => handleRoof('full')}>
+                    Toit
+                  </button>
+                  <button className={`btn ${timeOfDay === 'morning' ? 'active' : ''}`} onClick={() => handleTime('morning')}>
+                    ☀️ Jour
+                  </button>
+                  <button className={`btn ${timeOfDay === 'night' ? 'active' : ''}`} onClick={() => handleTime('night')}>
+                    🌙 Nuit
+                  </button>
+                </div>
+                <div className="seg-group" style={{ flexWrap: 'wrap', gap: 5 }}>
+                  <button className="btn" onClick={() => { setPanelOpen(false); handleStartCompare(); }}>
+                    <SplitSquareHorizontal size={13} /> Avant/Après
+                  </button>
+                  <button className={`btn ${soundOn ? 'teal active' : ''}`} onClick={handleToggleSound}>
+                    {soundOn ? <Volume2 size={13} /> : <VolumeX size={13} />} Son
+                  </button>
+                  <button className="btn" onClick={handleScreenshot}>
+                    <Camera size={13} /> Capture
+                  </button>
+                </div>
+              </div>
+
               <div className="section-card">
                 <div className="section-title">Pièce à modifier</div>
                 <select className="select-input" value={targetRoom} onChange={(e) => setTargetRoom(e.target.value)}>
@@ -990,8 +1046,8 @@ export default function App() {
             </button>
             <div className="divider-v" />
             {[
-              { id: 'hall', label: 'Grand Salon' },
-              { id: 'bedroom', label: 'Bit Ennoum' },
+              { id: 'hall', label: 'Hall' },
+              { id: 'bedroom', label: 'Qa3da & TV ⭐' },
               { id: 'tealRoom', label: 'Menthe' },
               { id: 'salon', label: 'Bit Essala' },
               { id: 'kitchen', label: 'Hammam' },

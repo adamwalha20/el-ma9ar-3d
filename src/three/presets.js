@@ -27,11 +27,13 @@ export const DESIGN_PRESETS = {
       { type: 'dining_set', x: 1.85, z: -1.55, rotY: 0, scale: 0.92, color: '#7a5436' },
       { type: 'fanous_lamp', x: -2.65, z: -2.25, rotY: 0, scale: 1.0, color: '#d4a24c' },
 
-      // === TOP-CENTER SQUARE ROOM (Bit Ennoum: x -4.2..-0.2, z -7.0..-2.8) ===
-      { type: 'double_bed', x: -2.25, z: -5.45, rotY: 0, scale: 1.05, color: '#2b6a7a' },
-      { type: 'nightstand', x: -3.5, z: -6.15, rotY: 0, scale: 1.0, color: '#785438' },
-      { type: 'wardrobe', x: -0.9, z: -6.3, rotY: 0, scale: 1.0, color: '#6b8f82' },
-      { type: 'mergoum', x: -2.25, z: -4.1, rotY: 0, scale: 0.82, color: '#1e6b8c' },
+      // === BIT EL QA3DA & TV ⭐ (MAIN HANGOUT FOR 6 FRIENDS: x -4.2..-0.2, z -7.0..-2.8) ===
+      { type: 'mergoum', x: -2.25, z: -4.95, rotY: 0, scale: 1.25, color: '#b83c2c' },
+      { type: 'sedari', x: -2.55, z: -5.65, rotY: 0, scale: 1.15, color: '#a6362c' },
+      { type: 'tv_unit', x: -0.65, z: -4.95, rotY: -Math.PI / 2, scale: 1.05, color: '#4e392a' },
+      { type: 'chicha_meida', x: -2.2, z: -4.9, rotY: 0, scale: 1.1, color: '#c98a3c' },
+      { type: 'fanous_lamp', x: -3.65, z: -3.35, rotY: 0, scale: 1.0, color: '#d4a24c' },
+      { type: 'ac_unit', x: -2.2, z: -6.75, rotY: 0, scale: 1.0, color: '#eef1f4' },
 
       // === TOP-LEFT TEAL ROOM (Bit El Khazna: x -6.8..-4.2, z -6.2..-2.8) ===
       { type: 'desk', x: -5.5, z: -5.3, rotY: 0, scale: 0.95, color: '#8c623e' },
@@ -82,10 +84,12 @@ export const DESIGN_PRESETS = {
       { type: 'fridge', x: 3.65, z: -0.45, rotY: -Math.PI / 2, scale: 0.92, color: '#b8c0c4' },
       { type: 'dining_set', x: 1.85, z: -1.55, rotY: 0, scale: 0.9, color: '#5e4229' },
 
-      // Bedroom
-      { type: 'double_bed', x: -2.25, z: -5.45, rotY: 0, scale: 1.05, color: '#4c5c68' },
-      { type: 'nightstand', x: -3.5, z: -6.15, rotY: 0, scale: 1.0, color: '#5c4028' },
-      { type: 'wardrobe', x: -0.9, z: -6.3, rotY: 0, scale: 1.0, color: '#dcd7ce' },
+      // Bit El Qa3da & TV ⭐ (Main Hangout Room for 6 friends!)
+      { type: 'mergoum', x: -2.25, z: -4.95, rotY: 0, scale: 1.25, color: '#1e6b8c' },
+      { type: 'sedari', x: -2.55, z: -5.65, rotY: 0, scale: 1.15, color: '#3f5d6b' },
+      { type: 'tv_unit', x: -0.65, z: -4.95, rotY: -Math.PI / 2, scale: 1.08, color: '#422f20' },
+      { type: 'coffee_table', x: -2.15, z: -4.9, rotY: 0, scale: 1.05, color: '#5c4028' },
+      { type: 'ac_unit', x: -2.2, z: -6.75, rotY: 0, scale: 1.0, color: '#eef1f4' },
 
       // Teal Room Study
       { type: 'desk', x: -5.5, z: -5.3, rotY: 0, scale: 0.95, color: '#5c4028' },
