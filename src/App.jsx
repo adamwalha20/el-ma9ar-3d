@@ -32,6 +32,8 @@ import {
   ImagePlus,
   DoorOpen,
   BrickWall,
+  ShoppingBag,
+  Plus,
 } from 'lucide-react';
 import { BorjSceneManager } from './three/sceneManager.js';
 import { ROOM_DEFINITIONS } from './three/borjBuilder.js';
@@ -39,10 +41,11 @@ import { FURNITURE_CATALOG, FURNITURE_CATEGORIES } from './three/furnitureCatalo
 import { DESIGN_PRESETS } from './three/presets.js';
 import ReferenceModal from './components/ReferenceModal.jsx';
 import BudgetModal from './components/BudgetModal.jsx';
+import AddPurchaseModal from './components/AddPurchaseModal.jsx';
 import MobileJoystick from './components/MobileJoystick.jsx';
 import { ambientSound } from './audio/ambientAudio.js';
 
-const STORAGE_KEY = 'el_ma9ar_borj_design_v5';
+const STORAGE_KEY = 'el_ma9ar_borj_design_v6';
 
 const WALL_SWATCHES = [
   { name: 'Chaux Blanche', hex: '#f6f2ea' },
@@ -87,41 +90,47 @@ export default function App() {
   const artInputRef = useRef(null);
 
   const [panelOpen, setPanelOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth > 768 : true));
-  const [activeTab, setActiveTab] = useState('furniture'); // 'furniture' | 'customize' | 'cameras'
+  const [activeTab, setActiveTab] = useState('purchases'); // 'purchases' | 'furniture' | 'customize' | 'cameras'
   const [category, setCategory] = useState('all');
   const [placingType, setPlacingType] = useState(null);
+  const [placingLabel, setPlacingLabel] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [snapGrid, setSnapGrid] = useState(true);
 
   const [roofMode, setRoofMode] = useState('cutaway'); // 'cutaway' | 'beams' | 'full'
-  const [timeOfDay, setTimeOfDay] = useState('sunset');
+  const [timeOfDay, setTimeOfDay] = useState('morning');
   const [walkMode, setWalkMode] = useState(false);
   const [thirdPerson, setThirdPerson] = useState(false);
   const [flashlightOn, setFlashlightOn] = useState(false);
   const [pointerLocked, setPointerLocked] = useState(false);
   const [lookedDoor, setLookedDoor] = useState(null);
   const [walkTelemetry, setWalkTelemetry] = useState({ x: 2.0, z: 1.3, yaw: 0.65, room: 'Wast Eddar (Grand Salon & Koujina)' });
-  const [activePreset, setActivePreset] = useState('traditional');
+  const [activePreset, setActivePreset] = useState('raw');
   const [showRefs, setShowRefs] = useState(false);
   const [showBudget, setShowBudget] = useState(false);
+  const [showAddPurchase, setShowAddPurchase] = useState(false);
+  const [purchases, setPurchases] = useState([]);
   const [soundOn, setSoundOn] = useState(false);
   const [compareBeforeImg, setCompareBeforeImg] = useState(null);
   const [compareSplit, setCompareSplit] = useState(50);
   const [toast, setToast] = useState(null);
 
-  // Architectural style state
+  // Architectural style state (Borj Brut by default!)
   const [targetRoom, setTargetRoom] = useState('all');
-  const [rawMode, setRawMode] = useState(false);
+  const [rawMode, setRawMode] = useState(true);
   const [woodworkColor, setWoodworkColor] = useState('#6b8f82');
   const [gateColor, setGateColor] = useState('#76b9e8');
-  const [roomStyles, setRoomStyles] = useState(DESIGN_PRESETS.traditional.rooms);
+  const [roomStyles, setRoomStyles] = useState(DESIGN_PRESETS.raw.rooms);
+
+  const purchasesRef = useRef(purchases);
+  purchasesRef.current = purchases;
 
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2400);
   };
 
-  const persistState = (nextRooms, nextRaw, nextWood, nextGate, nextTime) => {
+  const persistState = (nextRooms, nextRaw, nextWood, nextGate, nextTime, nextPurchases) => {
     const mgr = managerRef.current;
     if (!mgr) return;
     try {
@@ -131,6 +140,7 @@ export default function App() {
         woodworkColor: nextWood ?? woodworkColor,
         gateColor: nextGate ?? gateColor,
         timeOfDay: nextTime ?? timeOfDay,
+        purchases: nextPurchases ?? purchasesRef.current,
         items: mgr.serializeItems(),
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -144,7 +154,10 @@ export default function App() {
     if (!mountRef.current) return;
     const mgr = new BorjSceneManager(mountRef.current, {
       onSelectionChanged: (sel) => setSelectedItem(sel),
-      onPlacementChanged: (type) => setPlacingType(type),
+      onPlacementChanged: (type, cfg) => {
+        setPlacingType(type);
+        setPlacingLabel(cfg?.name || null);
+      },
       onWalkModeChanged: (w) => {
         setWalkMode(w);
         if (!w) setRoofMode('cutaway');
@@ -159,7 +172,7 @@ export default function App() {
     });
     managerRef.current = mgr;
 
-    // Load saved state or default Traditional preset
+    // Load saved state or default Borj Brut (État Actuel!)
     let loaded = null;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -168,8 +181,12 @@ export default function App() {
       loaded = null;
     }
 
-    const initial = loaded || DESIGN_PRESETS.traditional;
-    applyFullDesign(mgr, initial, loaded ? null : 'traditional');
+    const initial = loaded || DESIGN_PRESETS.raw;
+    if (loaded?.purchases) {
+      setPurchases(loaded.purchases);
+      purchasesRef.current = loaded.purchases;
+    }
+    applyFullDesign(mgr, initial, loaded ? null : 'raw');
 
     return () => {
       ambientSound.stop();
@@ -333,6 +350,29 @@ export default function App() {
     showToast('Capture 3D téléchargée !');
   };
 
+  const handleSavePurchase = (purchase, placeNow) => {
+    const next = [purchase, ...purchases];
+    setPurchases(next);
+    purchasesRef.current = next;
+    setShowAddPurchase(false);
+    persistState(roomStyles, rawMode, woodworkColor, gateColor, timeOfDay, next);
+    if (placeNow) {
+      managerRef.current?.startPlacement('custom_purchase', purchase);
+      if (window.innerWidth <= 768) setPanelOpen(false);
+      showToast(`"${purchase.name}" (${purchase.price} TND) prêt à poser en 3D !`);
+    } else {
+      showToast(`Achat enregistré : ${purchase.name} (${purchase.price} TND)`);
+    }
+  };
+
+  const handleDeletePurchase = (id) => {
+    const next = purchases.filter((p) => p.id !== id);
+    setPurchases(next);
+    purchasesRef.current = next;
+    persistState(roomStyles, rawMode, woodworkColor, gateColor, timeOfDay, next);
+    showToast('Achat supprimé de la liste.');
+  };
+
   const handleExportJSON = () => {
     const mgr = managerRef.current;
     if (!mgr) return;
@@ -342,6 +382,7 @@ export default function App() {
       woodworkColor,
       gateColor,
       timeOfDay,
+      purchases,
       items: mgr.serializeItems(),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -361,8 +402,12 @@ export default function App() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
+        if (parsed.purchases) {
+          setPurchases(parsed.purchases);
+          purchasesRef.current = parsed.purchases;
+        }
         applyFullDesign(managerRef.current, parsed, null);
-        persistState(parsed.rooms, parsed.rawMode, parsed.woodworkColor, parsed.gateColor, parsed.timeOfDay);
+        persistState(parsed.rooms, parsed.rawMode, parsed.woodworkColor, parsed.gateColor, parsed.timeOfDay, parsed.purchases);
         showToast('Projet importé avec succès !');
       } catch {
         showToast('Fichier JSON invalide.');
@@ -392,19 +437,22 @@ export default function App() {
           </div>
         </div>
 
-        {/* Presets */}
+        {/* Presets (Borj Brut first!) */}
         <div className="glass-pill seg-group">
           <Sparkles size={14} color="#e09145" style={{ marginLeft: 4, marginRight: 2 }} />
-          {Object.values(DESIGN_PRESETS).map((p) => (
-            <button
-              key={p.id}
-              className={`btn ${activePreset === p.id ? 'active' : ''}`}
-              onClick={() => handleApplyPreset(p.id)}
-              title={p.description}
-            >
-              {p.id === 'traditional' ? 'Dar Tounsia' : p.id === 'modern' ? 'Moderne' : 'Borj Brut'}
-            </button>
-          ))}
+          {['raw', 'traditional', 'modern'].map((key) => {
+            const p = DESIGN_PRESETS[key];
+            return (
+              <button
+                key={p.id}
+                className={`btn ${activePreset === p.id ? 'active' : ''}`}
+                onClick={() => handleApplyPreset(p.id)}
+                title={p.description}
+              >
+                {p.id === 'raw' ? 'Borj Brut' : p.id === 'traditional' ? 'Dar Tounsia' : 'Moderne'}
+              </button>
+            );
+          })}
         </div>
 
         {/* Roof & Time & Actions */}
@@ -439,6 +487,10 @@ export default function App() {
           </div>
 
           <div className="divider-v" />
+
+          <button className="btn active" onClick={() => setShowAddPurchase(true)} title="Enregistrer un nouvel achat (photo + prix TND) en 3D">
+            <Plus size={14} /> Achat 3D
+          </button>
 
           <button className={`btn ${walkMode ? 'active' : ''}`} onClick={handleToggleWalk} title="Visiter le borj à pied (WASD + souris)">
             <Footprints size={14} /> {walkMode ? 'Quitter Visite' : 'Visiter'}
@@ -501,21 +553,93 @@ export default function App() {
         </div>
 
         <div className="tabs">
+          <button className={`tab-btn ${activeTab === 'purchases' ? 'active' : ''}`} onClick={() => setActiveTab('purchases')}>
+            <ShoppingBag size={16} />
+            <span>Achats</span>
+          </button>
           <button className={`tab-btn ${activeTab === 'furniture' ? 'active' : ''}`} onClick={() => setActiveTab('furniture')}>
-            <Sofa size={17} />
+            <Sofa size={16} />
             <span>Atheth</span>
           </button>
           <button className={`tab-btn ${activeTab === 'customize' ? 'active' : ''}`} onClick={() => setActiveTab('customize')}>
-            <Paintbrush size={17} />
-            <span>Murs & Sols</span>
+            <Paintbrush size={16} />
+            <span>Murs</span>
           </button>
           <button className={`tab-btn ${activeTab === 'cameras' ? 'active' : ''}`} onClick={() => setActiveTab('cameras')}>
-            <Map size={17} />
+            <Map size={16} />
             <span>Pièces</span>
           </button>
         </div>
 
         <div className="panel-body">
+          {/* TAB 0: MES ACHATS (PHOTO -> 3D + TND TRACKER) */}
+          {activeTab === 'purchases' && (
+            <>
+              <div className="purchase-summary">
+                <div>
+                  <div style={{ fontSize: 11, color: '#d8cfc2' }}>Total Dépensé (Réel)</div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: '#ffd39b' }}>
+                    {Math.round(purchases.reduce((s, p) => s + (Number(p.price) || 0), 0)).toLocaleString('fr-TN')} TND
+                  </div>
+                </div>
+                <button className="btn active" onClick={() => setShowAddPurchase(true)}>
+                  <Plus size={14} /> Ajouter
+                </button>
+              </div>
+
+              {purchases.length === 0 ? (
+                <div className="section-card" style={{ textAlign: 'center', padding: '18px 12px', gap: 10 }}>
+                  <div style={{ fontSize: 28 }}>📸 🛋️</div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>Aucun achat enregistré</div>
+                  <div style={{ fontSize: 11.5, color: '#9aa8b4', lineHeight: 1.4 }}>
+                    Prenez en photo ce que vous achetez pour El Ma9ar, entrez le prix (TND), et posez-le directement en 3D !
+                  </div>
+                  <button className="btn active" onClick={() => setShowAddPurchase(true)}>
+                    <Plus size={14} /> Ajouter mon 1er achat
+                  </button>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {purchases.map((p) => (
+                    <div className="purchase-card" key={p.id}>
+                      {p.imageData ? (
+                        <img src={p.imageData} alt={p.name} className="purchase-thumb" />
+                      ) : (
+                        <div className="purchase-thumb">📦</div>
+                      )}
+                      <div className="purchase-info">
+                        <div className="purchase-name">{p.name}</div>
+                        <div className="purchase-meta">
+                          {p.category} • {p.date}
+                        </div>
+                        <div className="purchase-price">{Number(p.price).toLocaleString('fr-TN')} TND</div>
+                      </div>
+                      <button
+                        className="btn teal active"
+                        style={{ padding: '5px 8px', fontSize: 11 }}
+                        onClick={() => {
+                          managerRef.current?.startPlacement('custom_purchase', p);
+                          if (window.innerWidth <= 768) setPanelOpen(false);
+                        }}
+                        title="Poser cet achat en 3D"
+                      >
+                        Poser 3D
+                      </button>
+                      <button
+                        className="btn btn-icon danger"
+                        style={{ padding: 5 }}
+                        onClick={() => handleDeletePurchase(p.id)}
+                        title="Supprimer"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
           {/* TAB 1: FURNITURE CATALOG */}
           {activeTab === 'furniture' && (
             <>
@@ -745,6 +869,15 @@ export default function App() {
           <button
             className="btn active"
             onClick={() => {
+              setActiveTab('purchases');
+              setPanelOpen(true);
+            }}
+          >
+            <ShoppingBag size={15} /> Achats
+          </button>
+          <button
+            className="btn"
+            onClick={() => {
               setActiveTab('furniture');
               setPanelOpen(true);
             }}
@@ -758,7 +891,7 @@ export default function App() {
               setPanelOpen(true);
             }}
           >
-            <Paintbrush size={15} /> Murs & Sols
+            <Paintbrush size={15} /> Murs
           </button>
           <button
             className="btn"
@@ -776,7 +909,8 @@ export default function App() {
       {placingType && (
         <div className="status-banner">
           <span>
-            Mode Placement : <strong>{FURNITURE_CATALOG.find((c) => c.id === placingType)?.name}</strong> — Cliquez sur
+            Mode Placement :{' '}
+            <strong>{placingLabel || FURNITURE_CATALOG.find((c) => c.id === placingType)?.name}</strong> — Cliquez sur
             le sol • <strong>R</strong> pour tourner
           </span>
           <button className="btn btn-icon" onClick={() => managerRef.current?.cancelPlacement()} title="Annuler (Échap)">
@@ -889,7 +1023,9 @@ export default function App() {
       {selectedItem && !walkMode && (
         <div className="inspector-bar">
           <span className="inspector-title">
-            {selectedDef?.icon} {selectedDef?.name}
+            {selectedItem.customConfig
+              ? `🛍️ ${selectedItem.customConfig.name} (${selectedItem.customConfig.price} TND)`
+              : `${selectedDef?.icon} ${selectedDef?.name}`}
           </span>
 
           <div className="divider-v" />
@@ -998,7 +1134,16 @@ export default function App() {
           roomStyles={roomStyles}
           rawMode={rawMode}
           items={managerRef.current?.serializeItems() || []}
+          purchases={purchases}
           onClose={() => setShowBudget(false)}
+        />
+      )}
+
+      {/* Add Purchase (Photo -> 3D + TND Expense) Modal */}
+      {showAddPurchase && (
+        <AddPurchaseModal
+          onSaveAndPlace={handleSavePurchase}
+          onClose={() => setShowAddPurchase(false)}
         />
       )}
 

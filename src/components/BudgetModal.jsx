@@ -60,7 +60,7 @@ function fmt(n) {
   return Math.round(n).toLocaleString('fr-TN') + ' TND';
 }
 
-export default function BudgetModal({ roomStyles, rawMode, items, onClose }) {
+export default function BudgetModal({ roomStyles, rawMode, items, purchases = [], onClose }) {
   // 1. Compute Flooring & Wall Painting Renovation Costs
   let floorTotal = 0;
   let paintTotal = 0;
@@ -108,7 +108,8 @@ export default function BudgetModal({ roomStyles, rawMode, items, onClose }) {
     .filter((r) => r.unit > 0)
     .sort((a, b) => b.sub - a.sub);
 
-  const grandTotal = floorTotal + paintTotal + furnitureTotal;
+  const realPurchasesTotal = purchases.reduce((s, p) => s + (Number(p.price) || 0), 0);
+  const grandTotal = realPurchasesTotal + floorTotal + paintTotal + furnitureTotal;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -131,23 +132,61 @@ export default function BudgetModal({ roomStyles, rawMode, items, onClose }) {
         <div className="budget-body">
           {/* Summary KPI Cards */}
           <div className="budget-kpis">
-            <div className="kpi-card">
-              <div className="kpi-label">Sols & Revêtements</div>
-              <div className="kpi-val">{fmt(floorTotal)}</div>
+            <div className="kpi-card" style={{ borderColor: 'rgba(224, 145, 69, 0.55)', background: 'rgba(224, 145, 69, 0.14)' }}>
+              <div className="kpi-label">Mes Achats Réels</div>
+              <div className="kpi-val" style={{ color: '#ffd39b' }}>{fmt(realPurchasesTotal)}</div>
             </div>
             <div className="kpi-card">
-              <div className="kpi-label">Enduit & Peinture</div>
-              <div className="kpi-val">{fmt(paintTotal)}</div>
+              <div className="kpi-label">Sols & Peinture</div>
+              <div className="kpi-val">{fmt(floorTotal + paintTotal)}</div>
             </div>
             <div className="kpi-card">
-              <div className="kpi-label">Atheth & Équipements</div>
+              <div className="kpi-label">Atheth Catalogue</div>
               <div className="kpi-val">{fmt(furnitureTotal)}</div>
             </div>
             <div className="kpi-card total">
-              <div className="kpi-label">Total Estimé</div>
+              <div className="kpi-label">Total Global</div>
               <div className="kpi-val">{fmt(grandTotal)}</div>
             </div>
           </div>
+
+          {/* Real Recorded Purchases Section */}
+          {purchases.length > 0 && (
+            <>
+              <div className="budget-section-title">
+                🛍️ Mes Achats Réels Enregistrés ({purchases.length} achats)
+              </div>
+              <table className="budget-table">
+                <thead>
+                  <tr>
+                    <th>Article</th>
+                    <th>Catégorie</th>
+                    <th>Date</th>
+                    <th>Prix Payé</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {purchases.map((p) => (
+                    <tr key={p.id}>
+                      <td style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        {p.imageData && (
+                          <img
+                            src={p.imageData}
+                            alt={p.name}
+                            style={{ width: 28, height: 28, borderRadius: 6, objectFit: 'cover' }}
+                          />
+                        )}
+                        <strong>{p.name}</strong>
+                      </td>
+                      <td>{p.category}</td>
+                      <td>{p.date}</td>
+                      <td style={{ color: '#ffd39b', fontWeight: 700 }}>{fmt(p.price)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
 
           {/* Rooms Table */}
           <div className="budget-section-title">Travaux par Pièce (Surface Intérieure : 84.8 m² + Cour 96 m²)</div>

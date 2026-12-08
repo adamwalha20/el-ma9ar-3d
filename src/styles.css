@@ -212,9 +212,9 @@ body,
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 10px 10px 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 10px 8px 8px;
   border-bottom: 1px solid var(--border-glass);
 }
 
@@ -835,6 +835,163 @@ body,
   left: 50%;
   transform: translateX(-50%);
   z-index: 26;
+}
+
+/* --- MES ACHATS & ADD PURCHASE MODAL --- */
+.purchase-summary {
+  background: rgba(224, 145, 69, 0.16);
+  border: 1px solid rgba(224, 145, 69, 0.45);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.purchase-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.purchase-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: #0e1318;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.purchase-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.purchase-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.purchase-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.purchase-price {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffd39b;
+}
+
+.purchase-form {
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.photo-dropzone {
+  border: 2px dashed rgba(224, 145, 69, 0.55);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  height: 148px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.15s;
+}
+
+.photo-dropzone:hover {
+  background: rgba(224, 145, 69, 0.08);
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0e1318;
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding: 10px;
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.photo-placeholder small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 10px;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-field label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.text-input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border-glass);
+  border-radius: 9px;
+  color: var(--text-main);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+}
+
+.form-error {
+  color: #ff9c94;
+  font-size: 12px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 /* --- 1ST-PERSON DOOR INTERACTION PROMPT & MOBILE JOYSTICK --- */

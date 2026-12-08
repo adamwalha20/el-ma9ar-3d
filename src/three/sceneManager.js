@@ -389,6 +389,7 @@ export class BorjSceneManager {
           z: pt.z,
           rotY: this.ghostMesh.rotation.y,
           scale: 1.0,
+          customConfig: this.placingCustomConfig,
         });
         this.selectItem(added.id);
         this.cancelPlacement();
@@ -487,22 +488,32 @@ export class BorjSceneManager {
   }
 
   // --- FURNITURE MANAGEMENT ---
-  startPlacement(typeId) {
+  startPlacement(typeId, customConfig = null) {
     this.cancelPlacement();
     this.selectItem(null);
     this.placingType = typeId;
-    const ghost = createFurnitureMesh(typeId);
+    this.placingCustomConfig = customConfig;
+    const ghost = createFurnitureMesh(typeId, customConfig?.color, customConfig);
     ghost.traverse((c) => {
       if (c.isMesh && c.material) {
-        c.material = c.material.clone();
-        c.material.transparent = true;
-        c.material.opacity = 0.58;
+        if (Array.isArray(c.material)) {
+          c.material = c.material.map((m) => {
+            const cl = m.clone();
+            cl.transparent = true;
+            cl.opacity = 0.62;
+            return cl;
+          });
+        } else {
+          c.material = c.material.clone();
+          c.material.transparent = true;
+          c.material.opacity = 0.62;
+        }
       }
     });
     ghost.visible = false;
     this.ghostMesh = ghost;
     this.scene.add(ghost);
-    this.callbacks.onPlacementChanged?.(typeId);
+    this.callbacks.onPlacementChanged?.(typeId, customConfig);
   }
 
   cancelPlacement() {
@@ -511,12 +522,13 @@ export class BorjSceneManager {
       this.ghostMesh = null;
     }
     this.placingType = null;
-    this.callbacks.onPlacementChanged?.(null);
+    this.placingCustomConfig = null;
+    this.callbacks.onPlacementChanged?.(null, null);
   }
 
-  addFurniture({ type, x = 0, z = 0, rotY = 0, scale = 1.0, color, customImage }) {
+  addFurniture({ type, x = 0, z = 0, rotY = 0, scale = 1.0, color, customImage, customConfig }) {
     const id = `item_${this.nextId++}`;
-    const mesh = createFurnitureMesh(type, color);
+    const mesh = createFurnitureMesh(type, color, customConfig);
     if (customImage) {
       applyCustomArtImage(mesh, customImage);
     }
@@ -534,6 +546,7 @@ export class BorjSceneManager {
       color: mesh.userData.primaryColor,
       scale,
       customImage: customImage || null,
+      customConfig: customConfig || null,
     };
     this.placedItems.set(id, entry);
     return entry;
@@ -550,6 +563,7 @@ export class BorjSceneManager {
             type: entry.type,
             color: entry.color,
             scale: entry.scale,
+            customConfig: entry.customConfig || null,
             rotDeg: Math.round(((entry.mesh.rotation.y * 180) / Math.PI) % 360),
           }
         : null
@@ -621,6 +635,8 @@ export class BorjSceneManager {
       rotY: entry.mesh.rotation.y,
       scale: entry.scale,
       color: entry.color,
+      customImage: entry.customImage,
+      customConfig: entry.customConfig,
     });
     this.selectItem(copy.id);
     this.callbacks.onItemsChanged?.();
@@ -656,6 +672,7 @@ export class BorjSceneManager {
         scale: Number(e.scale.toFixed(2)),
         color: e.color,
         ...(e.customImage ? { customImage: e.customImage } : {}),
+        ...(e.customConfig ? { customConfig: e.customConfig } : {}),
       });
     });
     return list;

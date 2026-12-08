@@ -52,12 +52,13 @@ function makeMat(color, roughness = 0.78, metalness = 0.05) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness });
 }
 
-export function createFurnitureMesh(typeId, colorHex) {
+export function createFurnitureMesh(typeId, colorHex, customConfig = null) {
   const itemDef = FURNITURE_CATALOG.find((c) => c.id === typeId);
   const primaryColor = colorHex || itemDef?.defaultColor || '#888888';
   const group = new THREE.Group();
   group.userData.furnitureType = typeId;
   group.userData.primaryColor = primaryColor;
+  if (customConfig) group.userData.customConfig = customConfig;
 
   const primaryMat = makeMat(primaryColor, 0.78, 0.05);
   primaryMat.userData.isPrimary = true;
@@ -648,6 +649,56 @@ export function createFurnitureMesh(typeId, colorHex) {
         group.add(rail);
       });
       group.add(coping, basin, water);
+      break;
+    }
+
+    case 'custom_purchase': {
+      // Photo-to-3D object created from a real photo of something the user bought!
+      const shape = customConfig?.shape || 'box'; // 'box' | 'cutout' | 'rug' | 'frame'
+      const w = Number(customConfig?.width) || 1.1;
+      const h = Number(customConfig?.height) || 1.0;
+      const d = Number(customConfig?.depth) || 0.7;
+
+      const photoMat = new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        roughness: 0.65,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      });
+      photoMat.userData.isCustomPhoto = true;
+
+      if (customConfig?.imageData) {
+        const loader = new THREE.TextureLoader();
+        loader.load(customConfig.imageData, (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          photoMat.map = tex;
+          photoMat.needsUpdate = true;
+        });
+      }
+
+      if (shape === 'rug') {
+        const rug = shadow(new THREE.Mesh(new THREE.BoxGeometry(w, 0.025, d), [primaryMat, primaryMat, photoMat, primaryMat, primaryMat, primaryMat]), false, true);
+        rug.position.y = 0.014;
+        group.add(rug);
+      } else if (shape === 'frame') {
+        const frame = shadow(new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.06), woodMat));
+        frame.position.y = 1.65;
+        const canvas = new THREE.Mesh(new THREE.PlaneGeometry(w, h), photoMat);
+        canvas.position.set(0, 1.65, 0.036);
+        group.add(frame, canvas);
+      } else if (shape === 'cutout') {
+        // Double-sided upright 3D photo standee with subtle shadow plinth
+        const base = shadow(new THREE.Mesh(new THREE.CylinderGeometry(Math.min(w, 0.7) * 0.42, Math.min(w, 0.7) * 0.48, 0.04, 16), primaryMat));
+        base.position.y = 0.02;
+        const panel = shadow(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), [primaryMat, primaryMat, primaryMat, primaryMat, photoMat, photoMat]));
+        panel.position.y = h / 2 + 0.04;
+        group.add(base, panel);
+      } else {
+        // Full 3D volume (sofa, fridge, cabinet, table, appliance) with real photo on front/back/sides
+        const vol = shadow(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [photoMat, photoMat, primaryMat, primaryMat, photoMat, photoMat]));
+        vol.position.y = h / 2;
+        group.add(vol);
+      }
       break;
     }
 
