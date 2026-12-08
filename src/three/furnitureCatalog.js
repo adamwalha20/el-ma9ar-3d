@@ -665,7 +665,68 @@ export function createFurnitureMesh(typeId, colorHex, customConfig = null) {
     }
 
     case 'custom_purchase': {
-      // Photo-to-3D object created from a real photo of something the user bought!
+      // 1. If Gemini AI sculpted a multi-part 3D blueprint from the photo, build the real 3D model!
+      if (Array.isArray(customConfig?.aiParts) && customConfig.aiParts.length > 0) {
+        const aiGroup = new THREE.Group();
+        let addedLight = false;
+        customConfig.aiParts.slice(0, 32).forEach((p, idx) => {
+          const sx = THREE.MathUtils.clamp(Number(p.size?.[0]) || 0.3, 0.02, 4.5);
+          const sy = THREE.MathUtils.clamp(Number(p.size?.[1]) || 0.3, 0.02, 3.4);
+          const sz = THREE.MathUtils.clamp(Number(p.size?.[2]) || 0.3, 0.02, 4.5);
+
+          let geo;
+          if (p.type === 'cylinder') {
+            geo = new THREE.CylinderGeometry(sx, sz, sy, 16);
+          } else if (p.type === 'sphere') {
+            geo = new THREE.SphereGeometry(1, 16, 12);
+          } else if (p.type === 'cone') {
+            geo = new THREE.ConeGeometry(sx, sy, 16);
+          } else if (p.type === 'torus') {
+            geo = new THREE.TorusGeometry(sx, Math.min(0.25, sy), 10, 20);
+          } else {
+            geo = new THREE.BoxGeometry(sx, sy, sz);
+          }
+
+          const mat = new THREE.MeshStandardMaterial({
+            color: p.color || primaryColor,
+            roughness: p.roughness !== undefined ? THREE.MathUtils.clamp(Number(p.roughness), 0.05, 1) : 0.72,
+            metalness: p.metalness !== undefined ? THREE.MathUtils.clamp(Number(p.metalness), 0, 1) : 0.08,
+            ...(p.emissive ? { emissive: p.emissive, emissiveIntensity: 1.1 } : {}),
+          });
+          if (idx === 0) mat.userData.isPrimary = true;
+
+          const mesh = shadow(new THREE.Mesh(geo, mat));
+          if (p.type === 'sphere') {
+            mesh.scale.set(sx, sy, sz);
+          }
+          mesh.position.set(
+            THREE.MathUtils.clamp(Number(p.pos?.[0]) || 0, -3, 3),
+            THREE.MathUtils.clamp(Number(p.pos?.[1]) || sy / 2, -0.5, 3.4),
+            THREE.MathUtils.clamp(Number(p.pos?.[2]) || 0, -3, 3)
+          );
+          if (Array.isArray(p.rot)) {
+            mesh.rotation.set(Number(p.rot[0]) || 0, Number(p.rot[1]) || 0, Number(p.rot[2]) || 0);
+          }
+          aiGroup.add(mesh);
+
+          if (p.emissive && !addedLight) {
+            const pt = new THREE.PointLight(p.emissive, 1.4, 5.5, 1.8);
+            pt.position.copy(mesh.position);
+            aiGroup.add(pt);
+            addedLight = true;
+          }
+        });
+
+        // Auto-ground sculpted model flush on y = 0!
+        const bbox = new THREE.Box3().setFromObject(aiGroup);
+        if (Number.isFinite(bbox.min.y)) {
+          aiGroup.position.y -= bbox.min.y;
+        }
+        group.add(aiGroup);
+        break;
+      }
+
+      // 2. Fallback: Photo-textured 3D object created from a real photo of something the user bought!
       const shape = customConfig?.shape || 'box'; // 'box' | 'cutout' | 'rug' | 'frame'
       const w = Number(customConfig?.width) || 1.1;
       const h = Number(customConfig?.height) || 1.0;

@@ -1042,6 +1042,19 @@ body,
   margin-top: 4px;
 }
 
+@keyframes spin360 {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-icon {
+  animation: spin360 1s linear infinite;
+}
+
 /* --- 1ST-PERSON DOOR INTERACTION PROMPT & MOBILE JOYSTICK --- */
 .door-interact-prompt {
   position: absolute;
