@@ -1,0 +1,26 @@
+﻿{
+    "images":  [
+                   "/reference/images/05a2c3d3-2a6f-482a-82d6-a00bf9e7c0cf.jpg",
+                   "/reference/images/1ef643f1-00b0-479c-95c0-4f75a4f35ddb.jpg",
+                   "/reference/images/21dd4888-ff51-4ac1-90d6-eada945c146c.jpg",
+                   "/reference/images/25d0e313-84e0-44ad-b713-6ad1f8b82d5f.jpg",
+                   "/reference/images/2f4cb884-d94d-4990-a176-37aad4e63ba4.jpg",
+                   "/reference/images/35269889-45cc-4efa-961e-994cc7a5b1d7.jpg",
+                   "/reference/images/4185600f-2b7a-42df-b3f1-45eb0d3c49e3.jpg",
+                   "/reference/images/4616a7fb-36bf-4aa9-b42f-e89393ae05a9.jpg",
+                   "/reference/images/7d113d10-346e-42a7-9b2a-aa766b7ef187.jpg",
+                   "/reference/images/7ee436b3-ebce-48a3-bcce-a673ebd10ea0.jpg",
+                   "/reference/images/8b916ae5-db6e-4b46-ac04-d61814156520.jpg",
+                   "/reference/images/8fb63d55-4d66-4a45-b1da-bc00886839e3.jpg",
+                   "/reference/images/9f4ebec0-4463-49f9-98e7-ac4c350dbbcb.jpg",
+                   "/reference/images/aaa47503-b246-4288-b63b-116b0ec6b971.jpg",
+                   "/reference/images/c5abaef8-9f76-4fab-9ce6-762e7fbe346c.jpg",
+                   "/reference/images/c85c49e8-91a0-4e3c-93e8-d1f0d043d33d.jpg",
+                   "/reference/images/cbdba86c-0fda-4489-9aab-60954ffbf388.jpg",
+                   "/reference/images/e5622de6-ce30-41c2-9f17-5370efbb02de.jpg",
+                   "/reference/images/ed147312-1e4d-4ee9-a596-c4042b2cecc8.jpg",
+                   "/reference/images/f65b4eba-e0e0-4ac9-b5f1-d0d0ddc68eee.jpg",
+                   "/reference/images/f7a6c459-95d3-4881-b2cc-c28455ea6288.jpg"
+               ],
+    "plan":  "/reference/plan.jpg"
+}
