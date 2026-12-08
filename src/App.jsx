@@ -427,61 +427,51 @@ export default function App() {
       {/* 3D Canvas Viewport */}
       <div ref={mountRef} className={`viewport-3d ${placingType ? 'placing' : ''}`} />
 
-      {/* Top Floating Bar */}
-      <div className="top-bar">
-        <div className="glass-pill brand">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div className="brand-icon">M</div>
-            <div>
-              <div className="brand-title">El Ma9ar</div>
-              <div className="brand-sub">Borj 3D Studio</div>
-            </div>
-          </div>
-
-          <div className="mobile-header-actions">
-            <button
-              className="btn active"
-              onClick={() => setShowAddPurchase(true)}
-              title="Nouvel achat Photo → 3D"
-            >
-              <Plus size={14} /> Achat
-            </button>
-            <button
-              className={`btn ${walkMode ? 'teal active' : ''}`}
-              onClick={handleToggleWalk}
-              title="Visiter en 1ère personne"
-            >
-              <Footprints size={14} /> {walkMode ? 'Stop' : 'Visite'}
-            </button>
-            <button className="btn btn-icon" onClick={() => setShowBudget(true)} title="Budget TND (÷6)">
-              <Calculator size={15} />
-            </button>
-            <button className="btn btn-icon" onClick={() => setShowRefs(true)} title="Photos & Plan">
-              <Images size={15} />
-            </button>
+      {/* Sleek Unified Single-Row Top Bar (Scrollable horizontally on PC & Mobile — NEVER overlaps sidebar!) */}
+      <header className="top-bar">
+        <div className="top-bar-brand">
+          <div className="brand-icon">M</div>
+          <div>
+            <div className="brand-title">El Ma9ar</div>
+            <div className="brand-sub">Borj 3D Studio</div>
           </div>
         </div>
 
-        {/* Presets (Borj Brut first!) — Desktop top bar */}
-        <div className="glass-pill seg-group desktop-only-pill">
-          <Sparkles size={14} color="#e09145" style={{ marginLeft: 4, marginRight: 2 }} />
-          {['raw', 'traditional', 'modern'].map((key) => {
-            const p = DESIGN_PRESETS[key];
-            return (
-              <button
-                key={p.id}
-                className={`btn ${activePreset === p.id ? 'active' : ''}`}
-                onClick={() => handleApplyPreset(p.id)}
-                title={p.description}
-              >
-                {p.id === 'raw' ? 'Borj Brut' : p.id === 'traditional' ? 'Dar Tounsia' : 'Moderne'}
-              </button>
-            );
-          })}
-        </div>
+        <div className="top-bar-divider" />
 
-        {/* Roof & Time & Actions — Desktop top bar */}
-        <div className="glass-pill desktop-only-pill">
+        <div className="toolbar-scroll">
+          {/* Primary CTAs */}
+          <button className="btn active" onClick={() => setShowAddPurchase(true)} title="Enregistrer un nouvel achat (photo + prix TND) en 3D">
+            <Plus size={14} /> Achat 3D
+          </button>
+
+          <button className={`btn teal ${walkMode ? 'active' : ''}`} onClick={handleToggleWalk} title="Visiter le borj à pied (ZQSD/WASD + souris)">
+            <Footprints size={14} /> {walkMode ? 'Quitter Visite' : 'Visiter'}
+          </button>
+
+          <div className="divider-v" />
+
+          {/* Presets */}
+          <div className="seg-group">
+            <Sparkles size={13} color="#e09145" style={{ marginRight: 2, flexShrink: 0 }} />
+            {['raw', 'traditional', 'modern'].map((key) => {
+              const p = DESIGN_PRESETS[key];
+              return (
+                <button
+                  key={p.id}
+                  className={`btn ${activePreset === p.id ? 'active' : ''}`}
+                  onClick={() => handleApplyPreset(p.id)}
+                  title={p.description}
+                >
+                  {p.id === 'raw' ? 'Borj Brut' : p.id === 'traditional' ? 'Dar Tounsia' : 'Moderne'}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="divider-v" />
+
+          {/* Roof Toggle */}
           <div className="seg-group" title="Affichage du toit">
             <button className={`btn teal ${roofMode === 'cutaway' ? 'active' : ''}`} onClick={() => handleRoof('cutaway')}>
               <Eye size={14} /> Ouvert
@@ -496,6 +486,7 @@ export default function App() {
 
           <div className="divider-v" />
 
+          {/* Time of Day */}
           <div className="seg-group" title="Lumière & Ambiance">
             <button className={`btn btn-icon ${timeOfDay === 'morning' ? 'active' : ''}`} onClick={() => handleTime('morning')} title="Matin">
               <Sunrise size={15} />
@@ -513,19 +504,12 @@ export default function App() {
 
           <div className="divider-v" />
 
-          <button className="btn active desktop-only-cta" onClick={() => setShowAddPurchase(true)} title="Enregistrer un nouvel achat (photo + prix TND) en 3D">
-            <Plus size={14} /> Achat 3D
-          </button>
-
-          <button className={`btn desktop-only-cta ${walkMode ? 'active' : ''}`} onClick={handleToggleWalk} title="Visiter le borj à pied (WASD + souris)">
-            <Footprints size={14} /> {walkMode ? 'Quitter Visite' : 'Visiter'}
-          </button>
-
+          {/* Tools */}
           <button className={`btn ${compareBeforeImg ? 'active' : ''}`} onClick={handleStartCompare} title="Comparer Avant (Brut) / Après (Rénové)">
             <SplitSquareHorizontal size={14} /> Avant/Après
           </button>
 
-          <button className="btn" onClick={() => setShowBudget(true)} title="Estimateur de budget en TND">
+          <button className="btn" onClick={() => setShowBudget(true)} title="Estimateur de budget en TND (÷6)">
             <Calculator size={14} /> Budget
           </button>
 
@@ -550,7 +534,7 @@ export default function App() {
           </button>
           <input ref={fileInputRef} type="file" accept=".json" style={{ display: 'none' }} onChange={handleImportJSON} />
         </div>
-      </div>
+      </header>
 
       {/* Panel Collapse Button */}
       <button
